@@ -12,3 +12,6 @@ migration/*.sqlite
 migration/*.sqlite3
 
 offline-images.tar
+
+vosk-model/*
+!vosk-model/README.md
