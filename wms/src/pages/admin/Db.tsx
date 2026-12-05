@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { getToken } from "../../host/auth";
 import "./admin-pages.css";
+import { getApiBaseUrl } from "../../host/serverConfig";
 
 type Props = { token?: string; apiUrl?: string };
 type DbConfig = { id: number; name: string; description?: string; is_active?: boolean };
 
-export default function Db({ token, apiUrl = "http://127.0.0.1:8080" }: Props) {
+export default function Db({ token, apiUrl = getApiBaseUrl() }: Props) {
   const authToken = token || getToken() || "";
   const [info, setInfo] = useState<any>(null);
   const [configs, setConfigs] = useState<DbConfig[]>([]);
-  const [sql, setSql] = useState("SELECT name FROM sqlite_master WHERE type='table';");
+  const [sql, setSql] = useState("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;");
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -113,7 +114,7 @@ export default function Db({ token, apiUrl = "http://127.0.0.1:8080" }: Props) {
 
     <section className="admin-card">
       <h2>SQL-консоль</h2>
-      <p className="admin-muted">Разрешены только SELECT и PRAGMA table_info. Изменяющие запросы должны блокироваться backend.</p>
+      <p className="admin-muted">Разрешены только SELECT-запросы к PostgreSQL. Изменяющие запросы блокируются backend.</p>
       <textarea className="admin-sql" value={sql} onChange={e => setSql(e.target.value)} spellCheck={false}/>
       <button className="admin-button--primary" onClick={() => void executeSql()} disabled={loading || !sql.trim()}>Выполнить</button>
       {result && <div className="admin-result">
