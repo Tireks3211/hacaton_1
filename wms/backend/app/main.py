@@ -4,7 +4,7 @@ from app.database import engine, session_local
 from app.models import Base, AppState
 from app.routers import auth, users, admin, requests, warehouse, importer, locations, products, stock, voice
 
-app = FastAPI(title='Smart Warehouse API', version='2.0.0', description='Backend склада на SQLite')
+app = FastAPI(title='Smart Warehouse API', version='2.0.0', description='Центральный сервер Smart Warehouse')
 app.add_middleware(
     CORSMiddleware,
     allow_origins=['*'],
