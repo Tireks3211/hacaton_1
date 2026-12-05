@@ -10,7 +10,10 @@
     "build:lib": "vite build --mode lib && tsc -p tsconfig.lib.json",
     "electron:dev": "concurrently -k \"vite --host 127.0.0.1 --port 5173 --strictPort\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "electron:start": "cross-env ELECTRON=1 vite build && electron .",
-    "electron:build": "cross-env ELECTRON=1 vite build && electron-builder"
+    "electron:build": "cross-env ELECTRON=1 vite build && electron-builder",
+    "mobile:android:add": "cap add android",
+    "mobile:android:sync": "npm run build && cap sync android",
+    "mobile:android:build": "npm run mobile:android:sync && cap open android"
   },
   "dependencies": {
     "lucide-react": "^0.453.0",
@@ -18,7 +21,8 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0",
     "zustand": "^4.5.5",
-    "@fontsource/inter": "^5.1.0"
+    "@fontsource/inter": "^5.1.0",
+    "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
     "@types/react": "^18.3.11",
@@ -35,7 +39,9 @@
     "concurrently": "^9.0.1",
     "wait-on": "^8.0.1",
     "cross-env": "^7.0.3",
-    "@types/node": "^22.9.0"
+    "@types/node": "^22.9.0",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
   },
   "main": "electron/main.cjs",
   "description": "1С Smart Warehouse — встраиваемый модуль WMS (React) + демо-хост + Electron",
