@@ -3,6 +3,8 @@ Set-Location $PSScriptRoot
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker CLI not found." }
 
+if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env" }
+
 Write-Host "Building API image (requires internet or a prepared pip cache on this build machine)..."
 docker compose build api
 if ($LASTEXITCODE -ne 0) { throw "API image build failed." }
