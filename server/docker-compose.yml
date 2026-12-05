@@ -18,6 +18,7 @@ services:
       - wms-internal
 
   api:
+    image: smart-warehouse-api:local
     build:
       context: ../wms/backend
       dockerfile: Dockerfile
