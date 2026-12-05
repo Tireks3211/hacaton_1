@@ -155,3 +155,17 @@ export function createMockData(): WmsApi {
     },
   }
 }
+
+/** Internal shared state for the mock master-data ports and data port. */
+export type MockState = State
+
+export function readMockState(): MockState {
+  return load()
+}
+
+export function updateMockState(change: (state: MockState) => void): void {
+  const state = load()
+  change(state)
+  state.version++
+  save(state)
+}
