@@ -33,9 +33,11 @@ Write-Host "Smart Warehouse API is starting. Local health check:"
 try { Invoke-RestMethod "http://127.0.0.1:8000/health" | Format-List } catch { Write-Host "API is still starting; run: docker compose logs -f api" }
 
 Write-Host "LAN IPv4 addresses:"
-Get-NetIPAddress -AddressFamily IPv4 -InterfaceOperationalStatus Up |
-  Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } |
-  Select-Object -ExpandProperty IPAddress -Unique
+Get-NetIPConfiguration |
+  Where-Object { $_.NetAdapter.Status -eq 'Up' } |
+  ForEach-Object { $_.IPv4Address.IPAddress } |
+  Where-Object { $_ -and $_ -notmatch '^(127\.|169\.254\.)' } |
+  Sort-Object -Unique
 
 Write-Host ""
 Write-Host "On client devices enter: http://<SERVER-LAN-IP>:8000"
