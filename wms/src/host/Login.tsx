@@ -79,7 +79,7 @@ export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
               {loading ? 'Вход...' : 'Войти'}
             </Button>
             <p className="text-center text-xs text-muted">
-              admin / admin123 · operator / operator123 · storekeeper / storekeeper123
+              admin / admin123 · operator / operator123 · storekeeper / store123
             </p>
           </form>
         </Card>
