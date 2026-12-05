@@ -1,11 +1,10 @@
 import type { ImportPort, RequestsPort } from '../../module/ports'
 import { getToken } from '../../host/auth'
-
-const API = 'http://127.0.0.1:8080'
+import { getApiBaseUrl } from '../../host/serverConfig'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken()
-  const res = await fetch(`${API}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
