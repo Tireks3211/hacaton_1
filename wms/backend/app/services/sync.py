@@ -5,8 +5,9 @@ class SyncHub:
     def __init__(self):
         self.connections: set[WebSocket] = set()
 
-    async def connect(self, websocket: WebSocket):
-        await websocket.accept()
+    async def connect(self, websocket: WebSocket, *, accepted: bool = False):
+        if not accepted:
+            await websocket.accept()
         self.connections.add(websocket)
 
     def disconnect(self, websocket: WebSocket):
