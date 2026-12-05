@@ -1,0 +1,8 @@
+{
+  "appId": "ru.onec.smartwarehouse",
+  "appName": "Smart Warehouse",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  }
+}
