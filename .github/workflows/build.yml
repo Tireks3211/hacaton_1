@@ -42,6 +42,20 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: wms
+          POSTGRES_PASSWORD: wms
+          POSTGRES_DB: wms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wms -d wms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: wms/backend
@@ -58,9 +72,17 @@ jobs:
         env:
           DATABASE_URL: sqlite:///./ci-smoke.db
           SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: python -m app.migrate_sqlite ./ci-smoke.db
+        env:
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
+          SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: python -m app.startup
+        env:
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
+          SECRET_KEY: ci-only-secret-not-for-deployment
       - run: python -c "from app.main import app; assert any(route.path == '/health' for route in app.routes)"
         env:
-          DATABASE_URL: sqlite:///./ci-smoke.db
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
           SECRET_KEY: ci-only-secret-not-for-deployment
       - run: docker build -t smart-warehouse-api .
 
