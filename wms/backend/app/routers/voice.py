@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 try:
     from vosk import KaldiRecognizer, Model
     VOSK_AVAILABLE = True
-except ImportError:
+except Exception:
     KaldiRecognizer = None
     Model = None
     VOSK_AVAILABLE = False
