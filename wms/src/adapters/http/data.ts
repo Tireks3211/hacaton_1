@@ -96,23 +96,83 @@ export function createHttpData(): WmsApi {
     },
 
     subscribe(onChange) {
-      const timer = window.setInterval(onChange, 2500)
+      let disposed = false
       let ws: WebSocket | null = null
-      try {
-        ws = new WebSocket(getWebSocketUrl())
-        ws.onopen = () => {
-          const token = getToken()
-          if (token) ws?.send(JSON.stringify({ type: 'auth', token }))
-          else ws?.close()
+      let pollTimer: number | undefined
+      let reconnectTimer: number | undefined
+      let reconnectDelay = 1000
+
+      const startPolling = () => {
+        if (pollTimer === undefined && !disposed) {
+          pollTimer = window.setInterval(onChange, 2500)
         }
-        ws.onmessage = () => onChange()
-      } catch {
-        /* fallback на polling */
       }
+      const stopPolling = () => {
+        if (pollTimer !== undefined) {
+          window.clearInterval(pollTimer)
+          pollTimer = undefined
+        }
+      }
+      const scheduleReconnect = () => {
+        if (disposed || reconnectTimer !== undefined) return
+        reconnectTimer = window.setTimeout(() => {
+          reconnectTimer = undefined
+          connect()
+        }, reconnectDelay)
+        reconnectDelay = Math.min(reconnectDelay * 2, 30000)
+      }
+      const connect = () => {
+        if (disposed) return
+        const token = getToken()
+        if (!token) {
+          startPolling()
+          return
+        }
+        try {
+          ws = new WebSocket(getWebSocketUrl())
+          ws.onopen = () => {
+            if (!token) {
+              ws?.close()
+              return
+            }
+            ws?.send(JSON.stringify({ type: 'auth', token }))
+          }
+          ws.onmessage = (event) => {
+            try {
+              const message = JSON.parse(String(event.data))
+              if (message.type === 'ready') {
+                reconnectDelay = 1000
+                stopPolling()
+              } else {
+                onChange()
+              }
+            } catch {
+              onChange()
+            }
+          }
+          ws.onclose = () => {
+            ws = null
+            startPolling()
+            scheduleReconnect()
+          }
+          ws.onerror = () => ws?.close()
+        } catch {
+          startPolling()
+          scheduleReconnect()
+        }
+      }
+
+      startPolling()
+      connect()
       return () => {
-        window.clearInterval(timer)
+        disposed = true
+        stopPolling()
+        if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer)
         ws?.close()
+        ws = null
       }
     },
+  }
+}
   }
 }
