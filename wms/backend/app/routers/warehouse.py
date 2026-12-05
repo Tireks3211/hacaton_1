@@ -129,6 +129,7 @@ async def websocket_endpoint(websocket: WebSocket):
             db.close()
 
         await hub.connect(websocket, accepted=True)
+        await websocket.send_json({'type': 'ready'})
         while True:
             await websocket.receive_text()
     except asyncio.TimeoutError:
