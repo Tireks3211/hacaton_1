@@ -1,5 +1,6 @@
 from datetime import datetime
 import asyncio
+import json
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -108,7 +109,11 @@ async def websocket_endpoint(websocket: WebSocket):
     # with the first frame before registering this socket for warehouse updates.
     await websocket.accept()
     try:
-        auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
+        raw_auth_message = await asyncio.wait_for(websocket.receive_text(), timeout=10)
+        try:
+            auth_message = json.loads(raw_auth_message)
+        except (TypeError, ValueError):
+            auth_message = None
         token = auth_message.get('token') if isinstance(auth_message, dict) and auth_message.get('type') == 'auth' else None
         claims = decode_token(token) if isinstance(token, str) else None
         if not claims or not claims.get('sub'):
