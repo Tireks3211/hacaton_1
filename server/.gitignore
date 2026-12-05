@@ -10,3 +10,5 @@ backup*.sql
 migration/*.db
 migration/*.sqlite
 migration/*.sqlite3
+
+offline-images.tar
