@@ -1,10 +1,12 @@
 from datetime import datetime
+import asyncio
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db, session_local
 from app.deps import get_current_user, require_permission
-from app.models import Product, Location, Stock, Task, Operation, AppState
+from app.security import decode_token
+from app.models import Product, Location, Stock, Task, Operation, AppState, User
 from app.services.catalog import product_by_code, location_contents
 from app.services.tasks import create_task, start_task, confirm_task, BusinessError
 from app.services.sync import hub
@@ -102,10 +104,30 @@ def journal(db: Session = Depends(get_db), user=Depends(require_permission('jour
 
 @router.websocket('/ws')
 async def websocket_endpoint(websocket: WebSocket):
-    await hub.connect(websocket)
+    # Browser WebSocket API cannot attach Authorization headers, so authenticate
+    # with the first frame before registering this socket for warehouse updates.
+    await websocket.accept()
     try:
+        auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
+        token = auth_message.get('token') if isinstance(auth_message, dict) and auth_message.get('type') == 'auth' else None
+        claims = decode_token(token) if isinstance(token, str) else None
+        if not claims or not claims.get('sub'):
+            await websocket.close(code=4401, reason='Требуется авторизация')
+            return
+        db = session_local()
+        try:
+            user = db.get(User, claims.get('sub'))
+            if user is None or not user.is_active:
+                await websocket.close(code=4401, reason='Пользователь не найден или отключён')
+                return
+        finally:
+            db.close()
+
+        await hub.connect(websocket, accepted=True)
         while True:
             await websocket.receive_text()
+    except asyncio.TimeoutError:
+        await websocket.close(code=4408, reason='Тайм-аут авторизации')
     except WebSocketDisconnect:
         hub.disconnect(websocket)
 
