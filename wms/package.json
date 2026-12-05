@@ -12,8 +12,9 @@
     "electron:start": "cross-env ELECTRON=1 vite build && electron .",
     "electron:build": "cross-env ELECTRON=1 vite build && electron-builder",
     "mobile:android:add": "cap add android",
-    "mobile:android:sync": "npm run build && cap sync android",
-    "mobile:android:build": "npm run mobile:android:sync && cap open android"
+    "mobile:android:sync": "npm run build:mobile && cap sync android",
+    "mobile:android:build": "npm run mobile:android:sync && cap open android",
+    "build:mobile": "cross-env CAPACITOR=1 tsc --noEmit -p tsconfig.app.json && cross-env CAPACITOR=1 vite build"
   },
   "dependencies": {
     "lucide-react": "^0.453.0",
