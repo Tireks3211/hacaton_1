@@ -1,6 +1,7 @@
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, Depends
+from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import engine, session_local
+from app.database import engine, session_local, get_db
 from app.models import Base, AppState
 from app.routers import auth, users, admin, requests, warehouse, importer, locations, products, stock, voice
 
@@ -42,8 +43,9 @@ def root():
     return {'service': 'Smart Warehouse API', 'docs': '/docs', 'health': '/health'}
 
 @app.get('/health')
-def health():
-    return {'status': 'ok'}
+def health(db=Depends(get_db)):
+    db.execute(text('SELECT 1'))
+    return {'status': 'ok', 'database': 'connected'}
 
 @app.get('/favicon.ico', include_in_schema=False)
 def favicon():
