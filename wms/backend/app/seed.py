@@ -7,7 +7,7 @@ from app.config import settings
 from app.services.barcodes import canonicalize_ean13
 
 ROLES = {
-    'admin': ['admin.users', 'admin.requests', 'admin.databases', 'admin.upload', 'warehouse.read', 'tasks.create', 'tasks.read', 'tasks.execute', 'inventory.read', 'map.read', 'journal.read', 'scan.use'],
+    'admin': ['admin.users', 'admin.requests', 'admin.databases', 'admin.upload', 'warehouse.read', 'warehouse.manage', 'catalog.manage', 'tasks.create', 'tasks.read', 'tasks.execute', 'inventory.read', 'map.read', 'journal.read', 'scan.use'],
     'operator': ['warehouse.read', 'tasks.create', 'tasks.read', 'inventory.read', 'map.read', 'journal.read'],
     'storekeeper': ['tasks.read', 'tasks.execute', 'inventory.read', 'scan.use', 'journal.read'],
 }
@@ -50,7 +50,7 @@ def seed_all(db):
                 db.add(Stock(product_id=r['product_id'], location_id=r['location_id'], qty=int(r['quantity']), lot=r.get('lot') or ''))
     if db.get(AppState, 1) is None: db.add(AppState(id=1, version=1))
     if not db.query(DatabaseConfig).filter_by(name='Основная SQLite').first():
-        db.add(DatabaseConfig(name='Основная SQLite', description='Основная база данных склада', is_active=True))
+        db.add(DatabaseConfig(name='Основная база склада', description='Основная база данных склада', is_active=True))
     db.commit()
 
 if __name__ == '__main__':
