@@ -22,7 +22,7 @@ if (-not (Test-Path ".env")) {
   $secretKey = [Convert]::ToBase64String($keyBytes).TrimEnd('=').Replace('+','-').Replace('/','_')
   $content = $content.Replace('REPLACE_WITH_A_LONG_RANDOM_DATABASE_PASSWORD', $dbPassword)
   $content = $content.Replace('REPLACE_WITH_AT_LEAST_32_RANDOM_BYTES', $secretKey)
-  Set-Content -Path ".env" -Value $content -Encoding UTF8
+  Set-Content -Path ".env" -Value $content -Encoding ASCII
 }
 
 docker compose up -d --build
