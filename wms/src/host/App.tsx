@@ -5,13 +5,14 @@ import { createHttpImporter, createHttpRequests } from '../adapters/http/admin'
 import { createHttpMaster } from '../adapters/http/master'
 import { getToken, hostAuth } from './auth'
 import Login from './Login'
+import { getApiBaseUrl } from './serverConfig'
 
 const base = {
   ...createMockAdapters(),
   data: createHttpData(),
   requests: createHttpRequests(),
   importer: createHttpImporter(),
-  ...createHttpMaster('http://127.0.0.1:8080', () => getToken() ?? ''),
+  ...createHttpMaster(getApiBaseUrl, () => getToken() ?? ''),
 }
 
 const config: WmsConfig = { routing: 'hash', warehouseName: 'Основной склад', pollIntervalMs: 2000 }

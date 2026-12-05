@@ -86,7 +86,7 @@ class Task(Base):
 
 class Operation(Base):
     __tablename__ = 'operations'
-    __table_args__ = (Index('uq_operations_done_key', 'idempotency_key', unique=True, sqlite_where=text("status = 'done'")), CheckConstraint("status IN ('done', 'error')", name='ck_operations_status'))
+    __table_args__ = (Index('uq_operations_done_key', 'idempotency_key', unique=True, sqlite_where=text("status = 'done'"), postgresql_where=text("status = 'done'")), CheckConstraint("status IN ('done', 'error')", name='ck_operations_status'))
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     time: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     task_id: Mapped[int | None] = mapped_column(ForeignKey('tasks.id'))

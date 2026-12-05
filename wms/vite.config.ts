@@ -4,13 +4,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ mode }) => {
   const lib = mode === 'lib'                 // npm run build:lib — сборка библиотеки
-  const electron = !!process.env.ELECTRON    // сборка для Electron: без service worker
+  const electron = !!process.env.ELECTRON
+  const capacitor = !!process.env.CAPACITOR    // сборка для Electron: без service worker
   return {
     base: './',
     plugins: [
       react(),
       // PWA относится к хосту (мобильный кладовщик), не к библиотеке
-      !lib && !electron && VitePWA({
+      !lib && !electron && !capacitor && VitePWA({
         registerType: 'autoUpdate',
         manifest: {
           name: '1С Smart Warehouse', short_name: 'Smart WH', lang: 'ru',

@@ -1,6 +1,5 @@
 import type { Role, User } from '../module'
-
-const API = 'http://127.0.0.1:8080'
+import { getApiBaseUrl } from './serverConfig'
 const USER_KEY = 'wms:user_v1'
 export const TOKEN_KEY = 'wms:token_v1'
 
@@ -43,7 +42,7 @@ export const hostAuth = {
       throw new Error('Введите логин и пароль')
     }
 
-    const res = await fetch(`${API}/auth/login`, {
+    const res = await fetch(`${getApiBaseUrl()}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ login: login.trim(), password }),
@@ -85,7 +84,7 @@ export const hostAuth = {
 
   async changePassword(_login: string, oldPassword: string, newPassword: string): Promise<string | null> {
     const token = getToken()
-    const res = await fetch(`${API}/auth/change-password`, {
+    const res = await fetch(`${getApiBaseUrl()}/auth/change-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -1,0 +1,129 @@
+name: Build validation
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wms/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-pwa-web
+          path: wms/dist
+          if-no-files-found: error
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: wms
+          POSTGRES_PASSWORD: wms
+          POSTGRES_DB: wms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wms -d wms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: wms/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: wms/backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q app
+      - run: python -m app.startup
+        env:
+          DATABASE_URL: sqlite:///./ci-smoke.db
+          SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: python -m app.migrate_sqlite ./ci-smoke.db
+        env:
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
+          SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: python -m app.startup
+        env:
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
+          SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: python -c "from app.main import app; assert any(route.path == '/health' for route in app.routes)"
+        env:
+          DATABASE_URL: postgresql+psycopg://wms:wms@localhost:5432/wms
+          SECRET_KEY: ci-only-secret-not-for-deployment
+      - run: docker build -t smart-warehouse-api .
+
+  windows-desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: wms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wms/package-lock.json
+      - run: npm ci
+      - run: npm run electron:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-desktop-installer
+          path: wms/release/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+      - run: sdkmanager "platforms;android-35"
+      - run: sdkmanager "build-tools;35.0.0"
+      - run: npm ci
+      - run: npm run build:mobile
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: python scripts/patch_android_manifest.py
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: wms/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

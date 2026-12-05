@@ -4,8 +4,7 @@ import { Button, Input } from '../../components/ui'
 import { MCard } from '../../components/mobile'
 import { useToast, useWms } from '../../module/hooks'
 import { byId, cellItems } from '../../api/selectors'
-
-const API_URL = 'http://127.0.0.1:8080'
+import { getApiBaseUrl } from '../../host/serverConfig'
 
 type VoiceResult = {
   transcript: string
@@ -115,7 +114,8 @@ export default function Voice() {
     form.append('file', wavBlob, 'voice.wav')
 
     try {
-      const res = await fetch(`${API_URL}/voice/recognize`, { method: 'POST', body: form })
+      const token = localStorage.getItem('wms:token_v1')
+      const res = await fetch(`${getApiBaseUrl()}/voice/recognize`, { method: 'POST', headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form })
       if (!res.ok) throw new Error(await res.text())
       const data: VoiceResult = await res.json()
       setResult(data)

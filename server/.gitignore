@@ -1,0 +1,17 @@
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+backup*.sql
+
+migration/*.db
+migration/*.sqlite
+migration/*.sqlite3
+
+offline-images.tar
+
+vosk-model/*
+!vosk-model/README.md

@@ -5,15 +5,25 @@ import re
 import wave
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
-from vosk import KaldiRecognizer, Model
+try:
+    from vosk import KaldiRecognizer, Model
+    VOSK_AVAILABLE = True
+except Exception:
+    KaldiRecognizer = None
+    Model = None
+    VOSK_AVAILABLE = False
 
 from app.database import get_db
+from app.deps import get_current_user
 from app.models import Location, Product, Stock
 
 router = APIRouter(prefix="/voice", tags=["voice"])
 
 MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "vosk-model"))
-vosk_model = Model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
+try:
+    vosk_model = Model(MODEL_PATH) if VOSK_AVAILABLE and os.path.exists(MODEL_PATH) else None
+except Exception:
+    vosk_model = None
 
 WORDS_TO_DIGITS = {
     "ноль": "0", "один": "1", "одна": "1", "первый": "1", "первая": "1", "первой": "1",
@@ -42,9 +52,11 @@ def parse_cell_candidates(text: str) -> list[str]:
 
 
 @router.post("/recognize")
-async def recognize_voice(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def recognize_voice(file: UploadFile = File(...), db: Session = Depends(get_db), _user=Depends(get_current_user)):
+    if not VOSK_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Голосовой модуль не установлен на сервере")
     if not vosk_model:
-        raise HTTPException(status_code=500, detail="Модель Vosk не найдена в backend/vosk-model")
+        raise HTTPException(status_code=503, detail="Модель Vosk не найдена в backend/vosk-model")
 
     audio_bytes = await file.read()
     try:
