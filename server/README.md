@@ -23,6 +23,9 @@
 
 ## Управление
 
+- Запуск/обновление: `./start-server.ps1`
+- Безопасная остановка: `./stop-server.ps1`
+
 - Запуск: `docker compose up -d`
 - Состояние: `docker compose ps`
 - Логи API: `docker compose logs -f api`
@@ -51,3 +54,7 @@ docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > .
 ## Важное ограничение текущей стадии
 
 Compose поднимает PostgreSQL и API, но существующая схема инициализируется через `Base.metadata.create_all`, а полноценные миграции и перенос уже накопленной SQLite-базы ещё не добавлены. Перед переносом рабочей базы требуется отдельная миграция и проверка целостности.
+
+## Автономная установка без интернета
+
+Для первого развёртывания Docker Desktop, базовый образ PostgreSQL, Python-пакеты из requirements и Node/Android-инструменты должны быть заранее доступны на сервере/сборочном компьютере. Обычная первая сборка Dockerfile выполняет `pip install`, а Docker Compose может скачать `postgres:16-alpine`; поэтому на полностью отключённой от интернета площадке предварительно подготовьте и перенесите Docker image и Python wheel cache/образ API. После этого эксплуатация API и клиентов не требует интернета.
