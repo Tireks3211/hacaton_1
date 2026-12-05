@@ -49,7 +49,7 @@ def seed_all(db):
             if db.get(Product, r['product_id']) and db.get(Location, r['location_id']):
                 db.add(Stock(product_id=r['product_id'], location_id=r['location_id'], qty=int(r['quantity']), lot=r.get('lot') or ''))
     if db.get(AppState, 1) is None: db.add(AppState(id=1, version=1))
-    if not db.query(DatabaseConfig).filter_by(name='Основная SQLite').first():
+    if not db.query(DatabaseConfig).filter_by(name='Основная база склада').first():
         db.add(DatabaseConfig(name='Основная база склада', description='Основная база данных склада', is_active=True))
     db.commit()
 
