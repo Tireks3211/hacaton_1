@@ -15,7 +15,7 @@ if (-not (Test-Path "android")) {
   if ($LASTEXITCODE -ne 0) { throw "Capacitor could not create the Android project." }
 }
 
-npm run build
+npm run build:mobile
 if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
 
 npx cap sync android
