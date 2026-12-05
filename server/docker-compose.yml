@@ -32,6 +32,7 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
     volumes:
       - ./migration:/migration:ro
+      - ./vosk-model:/app/vosk-model:ro
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:
