@@ -2,7 +2,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import Integer, create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from app.config import settings
 from app.models import Base
@@ -36,7 +36,7 @@ def migrate(sqlite_path: str) -> None:
                 result = target.execute(pg_insert(table).values(payload).on_conflict_do_nothing())
                 copied[table.name] = result.rowcount or 0
                 for column in table.columns:
-                    if column.primary_key and column.autoincrement in (True, 'auto') and column.name in columns:
+                    if column.primary_key and isinstance(column.type, Integer) and column.autoincrement in (True, 'auto') and column.name in columns:
                         table_name = table.name.replace("'", "''")
                         column_name = column.name.replace("'", "''")
                         target.execute(text(f"""SELECT setval(pg_get_serial_sequence('{table_name}', '{column_name}'), COALESCE(MAX("{column_name}"), 1), MAX("{column_name}") IS NOT NULL) FROM "{table_name}" """))
