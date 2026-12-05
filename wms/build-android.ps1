@@ -7,7 +7,7 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
   throw "Python 3 is required to configure Android permissions."
 }
-npm install
+npm ci
 if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
 
 if (-not (Test-Path "android")) {
