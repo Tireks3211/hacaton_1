@@ -9,10 +9,11 @@ import type { CatalogPort, StockPort, WarehousePort } from '../../features/ports
  *   const m = createHttpMaster('/api', () => session.token)
  *   <SmartWarehouse adapters={{ data, ...m }} … />
  */
-export function createHttpMaster(base: string, token: () => string): { warehouse: WarehousePort; catalog: CatalogPort; stock: StockPort } {
+export function createHttpMaster(base: string | (() => string), token: () => string): { warehouse: WarehousePort; catalog: CatalogPort; stock: StockPort } {
   const call = async <T,>(method: string, path: string, body?: unknown): Promise<Result<T>> => {
     try {
-      const r = await fetch(base + path, {
+      const apiBase = typeof base === 'function' ? base() : base
+      const r = await fetch(apiBase + path, {
         method, body: body === undefined ? undefined : JSON.stringify(body),
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
       })
