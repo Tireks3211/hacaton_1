@@ -1,4 +1,5 @@
 # Smart Warehouse LAN server launcher
+param([switch]$Rebuild)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -25,7 +26,11 @@ if (-not (Test-Path ".env")) {
   Set-Content -Path ".env" -Value $content -Encoding ASCII
 }
 
-docker compose up -d --build
+if ($Rebuild) {
+  docker compose up -d --build
+} else {
+  docker compose up -d
+}
 if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed. See the error above." }
 
 Write-Host ""
