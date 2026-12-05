@@ -133,3 +133,23 @@ Set-Content -NoNewline -Path node_modules\electron\path.txt -Value "electron.exe
 npm run build:lib
 ```
 Результат в `dist-lib/`: `smart-warehouse.js` (ESM), `style.css`, `types/`. Peer-зависимости: `react`, `react-dom` (≥18). Подключить локально: `npm i ../путь/к/проекту` или `npm pack` → `npm i smart-warehouse-module-0.1.0.tgz`. В `package.json` стоит `"private": true` — уберите его перед публикацией в реестр.
+
+
+## Автономное клиент-серверное приложение
+
+Этот репозиторий также содержит готовый standalone host:
+
+- **Windows Desktop:** Electron + React; установщик собирается через `npm run electron:build`.
+- **Android:** Capacitor + тот же React UI; отдельный APK собирается через `./build-android.ps1`.
+- **Центральный сервер:** FastAPI + PostgreSQL в Docker Compose; Windows-скрипты находятся в `../server`.
+
+Оба приложения подключаются к одному серверу в автономной LAN. Адрес API задаётся на экране входа, например `http://192.168.50.10:8000`. Не используйте `localhost` на клиентских устройствах.
+
+Практические инструкции:
+- [Полный запуск сервера, Windows и Android](инструкция.md)
+- [Документация центрального сервера](../server/README.md)
+- [Архитектура LAN](../docs/architecture-lan.md)
+- [Сборка Android APK](../docs/android-app.md)
+- [Сборка клиентских приложений](../docs/client-apps.md)
+
+Ветка разработки архитектуры: `feature/lan-client-server`. Необходимые изменения пока не слиты в `main`.
