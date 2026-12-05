@@ -7,13 +7,13 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
   throw "Python 3 is required to configure Android permissions."
 }
+npm install
+if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
+
 if (-not (Test-Path "android")) {
   npm run mobile:android:add
   if ($LASTEXITCODE -ne 0) { throw "Capacitor could not create the Android project." }
 }
-
-npm install
-if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
 
 npm run build
 if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
