@@ -100,6 +100,11 @@ export function createHttpData(): WmsApi {
       let ws: WebSocket | null = null
       try {
         ws = new WebSocket(getWebSocketUrl())
+        ws.onopen = () => {
+          const token = getToken()
+          if (token) ws?.send(JSON.stringify({ type: 'auth', token }))
+          else ws?.close()
+        }
         ws.onmessage = () => onChange()
       } catch {
         /* fallback на polling */
