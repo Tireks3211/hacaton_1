@@ -1,13 +1,13 @@
 name: Build validation
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feature/**"]
+    branches: [main]
 
 jobs:
   frontend:
@@ -22,17 +22,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: wms/package-lock.json
-      - run: npm install
-      - name: Commit refreshed npm lockfile
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/')
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: refresh npm lockfile [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+      - run: npm ci
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -98,7 +88,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: wms/package-lock.json
-      - run: npm install
+      - run: npm ci
       - run: npm run electron:build
       - uses: actions/upload-artifact@v4
         with:
@@ -126,7 +116,7 @@ jobs:
           accept-android-sdk-licenses: true
       - run: sdkmanager "platforms;android-35"
       - run: sdkmanager "build-tools;35.0.0"
-      - run: npm install
+      - run: npm ci
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
