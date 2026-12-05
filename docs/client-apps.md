@@ -8,7 +8,7 @@
 
 ```powershell
 cd wms
-npm install
+npm ci
 npm run electron:build
 ```
 
