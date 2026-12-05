@@ -1,11 +1,10 @@
 import type { WmsApi } from '../../api/types'
 import { getToken } from '../../host/auth'
-
-const API = 'http://127.0.0.1:8080'
+import { getApiBaseUrl, getWebSocketUrl } from '../../host/serverConfig'
 
 async function req<T = any>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken()
-  const res = await fetch(`${API}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -100,7 +99,7 @@ export function createHttpData(): WmsApi {
       const timer = window.setInterval(onChange, 2500)
       let ws: WebSocket | null = null
       try {
-        ws = new WebSocket('ws://127.0.0.1:8080/ws')
+        ws = new WebSocket(getWebSocketUrl())
         ws.onmessage = () => onChange()
       } catch {
         /* fallback на polling */
