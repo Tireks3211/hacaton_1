@@ -14,6 +14,7 @@ except ImportError:
     VOSK_AVAILABLE = False
 
 from app.database import get_db
+from app.deps import get_current_user
 from app.models import Location, Product, Stock
 
 router = APIRouter(prefix="/voice", tags=["voice"])
@@ -51,7 +52,7 @@ def parse_cell_candidates(text: str) -> list[str]:
 
 
 @router.post("/recognize")
-async def recognize_voice(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def recognize_voice(file: UploadFile = File(...), db: Session = Depends(get_db), _user=Depends(get_current_user)):
     if not VOSK_AVAILABLE:
         raise HTTPException(status_code=503, detail="Голосовой модуль не установлен на сервере")
     if not vosk_model:
