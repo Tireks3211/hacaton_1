@@ -12,7 +12,7 @@ const base = {
   data: createHttpData(),
   requests: createHttpRequests(),
   importer: createHttpImporter(),
-  ...createHttpMaster(getApiBaseUrl(), () => getToken() ?? ''),
+  ...createHttpMaster(getApiBaseUrl, () => getToken() ?? ''),
 }
 
 const config: WmsConfig = { routing: 'hash', warehouseName: 'Основной склад', pollIntervalMs: 2000 }
